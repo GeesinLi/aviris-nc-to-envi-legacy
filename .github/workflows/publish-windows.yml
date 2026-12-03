@@ -13,7 +13,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      SOURCE_SHA: 97fe76a33815f8a3ea8a2ab66c759d6e9ea978fe
+      SOURCE_SHA: 8696b42b3adf2cc396b44e19be9f914604597ee7
     steps:
       - name: Verify and publish the original portable ZIP
         shell: bash

@@ -4,7 +4,7 @@ Convert hyperspectral NetCDF-4 products to ENVI DAT/HDR with a Windows desktop a
 
 ## Windows x64
 
-Download the [portable ZIP](https://github.com/GeesinLi/aviris-nc-to-envi-legacy/releases/latest/download/AVIRIS-ENVI-Windows-x64.zip) and its [SHA256 checksum](https://github.com/GeesinLi/aviris-nc-to-envi-legacy/releases/latest/download/SHA256SUMS.txt) when the Windows release is available. Extract the entire archive and run `AVIRIS-ENVI.exe` inside the `AVIRIS-ENVI` folder. Keep `_internal` and the other files alongside the executable. Direct conversion requires neither Python nor ENVI. QUAC requires a local license for the ENVI Atmospheric Correction Module.
+Download the [portable ZIP](https://github.com/GeesinLi/aviris-nc-to-envi-legacy/releases/latest/download/AVIRIS-ENVI-Windows-x64.zip) and its [SHA256 checksum](https://github.com/GeesinLi/aviris-nc-to-envi-legacy/releases/latest/download/SHA256SUMS.txt). Extract the entire archive and run `AVIRIS-ENVI.exe` inside the `AVIRIS-ENVI` folder. Keep `_internal` and the other files alongside the executable. Direct conversion requires neither Python nor ENVI. QUAC requires a local license for the ENVI Atmospheric Correction Module.
 
 ## 打开与转换
 
@@ -29,6 +29,8 @@ AVIRIS-3 的有符号 GLT 采用原产品的一基索引规则和最近邻补值
 - 无法用于标准字段的源 FWHM 保存于自定义字段。CF 填充值、有效范围、scale_factor 和 add_offset 会按源存储域处理。QUAC 写出 ENVI 的 uint16 结果，比例因子为 10000。
 
 ## 使用源码
+
+[下载源码 ZIP](https://github.com/GeesinLi/aviris-nc-to-envi-legacy/archive/refs/heads/main.zip)
 
 Windows x64，Python 3.10 至 3.13，含 Tkinter。推荐 python.org 的 Python。
 
