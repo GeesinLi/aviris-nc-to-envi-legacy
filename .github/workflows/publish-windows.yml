@@ -1,0 +1,25 @@
+name: Publish Windows ZIP
+on:
+  push:
+    branches: [windows-download]
+    paths: ['binary-parts/**']
+permissions:
+  contents: write
+concurrency:
+  group: aviris-windows-v2.0.0
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SOURCE_SHA: 97fe76a33815f8a3ea8a2ab66c759d6e9ea978fe
+    steps:
+      - name: Verify and publish the original portable ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 "https://codeload.github.com/$GITHUB_REPOSITORY/tar.gz/$GITHUB_SHA" | tar -xz --strip-components=1
+          cat binary-parts/*.part > AVIRIS-ENVI-Windows-x64.zip
+          sha256sum -c SHA256SUMS.txt
+          gh release create v2.0.0 AVIRIS-ENVI-Windows-x64.zip SHA256SUMS.txt --target "$SOURCE_SHA" --title "AVIRIS NetCDF to ENVI v2.0.0" --notes-file release-notes-v2.0.0.md
