@@ -48,15 +48,3 @@ Windows x64，Python 3.10 至 3.13，含 Tkinter。推荐 python.org 的 Python�
 
     python -m pip install -r requirements-build.txt
     powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1 -Python python
-
-## 核验与支持范围
-
-使用发布版 EXE（隔离开发环境 PATH）重跑真实第六景。QUAC 正射输出为 1570 × 1493 × 284，DAT 与上一版逐字节相同。选原始 H×W 并物理去除坏/空波段时为 1280 × 1234 × 249，抽查的波段值与源 NC 一致。两个 HDR 都记录了 111 项源属性。本机 ENVI 5.6 分别打开两种输出并读取了相同的像元值，正射输出的投影与窗口坐标也通过复核。中文路径、文件损坏、同名输出和启动界面均已测。
-
-AVIRIS-3 是真实数据重点验证路径。源码测试还覆盖了按官方结构构造的 EMIT 反射率、通用 CF 波段与变量识别、UTM 旋转、坏/空波段对齐、原始 H×W、拒绝伪造正射和拒绝覆盖已有结果。支持范围限于可判定数据变量、波长和轴顺序的 NetCDF-4 产品。未知布局、NC3、已有 DAT/HDR 转换及 FLAASH 输入准备不在当前应用范围。
-
-- [AVIRIS-3 L1B 数据说明](https://doi.org/10.3334/ORNLDAAC/2356)
-- [NASA EMIT 官方 GLT 处理代码](https://github.com/nasa/EMIT-Data-Resources/blob/main/python/modules/emit_tools.py)
-- [ENVI 标准头字段](https://www.nv5geospatialsoftware.com/docs/ENVIHeaderFiles.html)
-- [ENVI QUAC](https://www.nv5geospatialsoftware.com/docs/ENVIQUACTask.html)
-
