@@ -1,4 +1,4 @@
-﻿"""Desktop and command-line entry points for AVIRIS ENVI Converter."""
+"""Desktop and command-line entry points for AVIRIS ENVI Converter."""
 import argparse
 import json
 from pathlib import Path
@@ -58,7 +58,7 @@ class App:
         self.excluded = tk.StringVar()
         self.minimum_valid = tk.StringVar()
         self.report = tk.BooleanVar(value=False)
-        self.summary = tk.StringVar(value="选择 NC 文件后查看识别结果。")
+        self.summary = tk.StringVar(value="默认保留原波段并标记 BBL。可勾选剔除，直接生成清理后的数据。")
         self.path_row(page, 2, "NC 文件", self.source, self.pick_source)
         self.path_row(page, 3, "输出文件夹", self.target, self.pick_target)
         self.dropdown(page, 4, "输入类型", self.level, LEVELS)
@@ -71,7 +71,7 @@ class App:
         flags = ttk.Frame(page)
         flags.grid(row=9, column=0, columnspan=3, sticky="ew", pady=6)
         for text, variable in [
-            ("写入 BBL", self.mask), ("剔除坏或废弃波段", self.drop_bad),
+            ("标记 BBL", self.mask), ("剔除坏、常量及占位波段", self.drop_bad),
             ("剔除全空或全零波段", self.drop_empty), ("附加 JSON 报告", self.report),
         ]:
             check = ttk.Checkbutton(flags, text=text, variable=variable)

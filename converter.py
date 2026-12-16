@@ -1,4 +1,4 @@
-﻿"""Streaming NetCDF-4 to ENVI conversion with optional external QUAC."""
+"""Streaming NetCDF-4 to ENVI conversion with optional external QUAC."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -14,6 +14,7 @@ import threading
 
 import h5py
 import numpy as np
+from band_quality import signal_issue
 from nc_support import Grid, discover, make_grid, metadata, numeric, quality, safe_text, standard_fields, val
 
 
@@ -246,7 +247,8 @@ def convert(path: Path,out: Path,options: Options,log=print,cancel=None):
         nodata=0 if quac else -9999.
         label=("QUAC" if quac else "RFL" if product.kind=="reflectance" else "RDN") + ("_ORT" if grid.fields else "_native")
         out.mkdir(parents=True,exist_ok=True)
-        data=out/f"{path.stem}_{label}.dat"
+        stem = path.stem if path.stem.lower().endswith("_"+label.lower()) else f"{path.stem}_{label}"
+        data=out/f"{stem}.dat"
         targets=[data,data.with_suffix(".hdr")]
         if options.report:
             targets.append(data.with_suffix(".json"))
@@ -281,6 +283,7 @@ def convert(path: Path,out: Path,options: Options,log=print,cancel=None):
             kept=[]
             reasons={}
             empty_bands=[]
+            issues={}
             with staged_data.open("wb") as file:
                 for b in range(bands):
                     if cancel.is_set():
@@ -294,12 +297,15 @@ def convert(path: Path,out: Path,options: Options,log=print,cancel=None):
                     plane=mapped_band(plane,grid.indices,nodata)
                     valid=plane!=nodata
                     percent=100.*int(valid.sum())/coverage
-                    has_signal=bool(np.any(valid & (plane!=0)))
-                    if not has_signal:
-                        empty_bands.append(b+1)
+                    issue=signal_issue(plane[valid], quac or product.kind=="reflectance")
+                    empty=issue in ("all NoData","all zero")
+                    if issue:
+                        issues[b+1]=issue
                         good[b]=False
-                    if not has_signal and options.drop_empty:
-                        reasons[b+1]="all NoData or zero"
+                        if empty:
+                            empty_bands.append(b+1)
+                    if issue and (options.drop_empty if empty else options.drop_bad):
+                        reasons[b+1]=issue
                     elif percent < options.min_valid_percent:
                         reasons[b+1]=f"valid coverage {percent:.6g}% below threshold"
                         good[b]=False
@@ -320,11 +326,20 @@ def convert(path: Path,out: Path,options: Options,log=print,cancel=None):
                            "original band count":bands,"output band count":len(kept)})
             if options.mask_bad_bands:
                 fields["bbl"]=good[indices]
+            if issues:
+                fields["signal flagged source bands"]=sorted(issues)
+                for reason in sorted(set(issues.values())):
+                    nums=[i for i,v in issues.items() if v==reason]
+                    log(f"{reason} ({len(nums)}): {nums}")
+                    key={"constant":"constant","all NoData":"nodata","all zero":"zero",
+                         "uniform -0.01 placeholder":"placeholder"}[reason]
+                    fields[key+" source bands"]=nums
+            log(f"保留 {len(kept)}/{bands}，其中标记无效 {int((~good[indices]).sum())} 个波段")
             if empty_bands:
                 fields["empty source bands"]=empty_bands
             if reasons:
                 fields["removed source bands"]=sorted(reasons)
-                fields["band removal reasons"]="{"+safe_text("; ".join(f"{b}: {r}" for b,r in reasons.items()))+"}"
+                fields["band removal reasons"]="{"+safe_text("; ".join(sorted(set(reasons.values()))))[:700]+"}"
             if product.notes:
                 fields["conversion notes"]="{"+safe_text("; ".join(product.notes))+"}"
             if quac:
@@ -346,6 +361,7 @@ def convert(path: Path,out: Path,options: Options,log=print,cancel=None):
                 report={"source":str(path),"instrument":product.instrument,"input_level":product.kind,
                         "cube":cube.name,"shape":[*grid.shape,len(kept)],"grid":grid.method,"quac":quac,
                         "source_band_numbers":[b+1 for b in kept],"removed_bands":reasons,"empty_bands":empty_bands,
+                        "signal_issues":issues,"bad_source_bands":(np.flatnonzero(~good)+1).tolist(),
                         "valid_bands":int(good[indices].sum()),"source_attributes":fields["source netcdf attribute count"]}
                 (stage/data.with_suffix(".json").name).write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
             if cancel.is_set():

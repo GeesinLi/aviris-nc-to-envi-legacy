@@ -1,4 +1,4 @@
-﻿"""Spectral-product discovery, spatial references and provenance from NetCDF-4."""
+"""Spectral-product discovery, spatial references and provenance from NetCDF-4."""
 from __future__ import annotations
 
 import base64
@@ -609,14 +609,21 @@ def metadata(h,cube):
         nonlocal count
         path="/"+path if path else "/"
         put(path,"object path",path)
-        for attr in sorted(obj.attrs):
-            if attr in INTERNAL_ATTRIBUTES:
-                continue
+        attr_names=[k for k in sorted(obj.attrs) if k not in INTERNAL_ATTRIBUTES]
+        if attr_names:
+            put(path,"original attribute names",attr_names)
+        for attr in attr_names:
             count+=1
             put(path,"attr "+attr,decoded(obj.attrs[attr]))
         if isinstance(obj,h5py.Dataset):
             put(path,"shape",list(obj.shape))
             put(path,"dtype",str(obj.dtype))
+            if obj.chunks:
+                put(path,"chunk shape",list(obj.chunks))
+            if obj.compression:
+                put(path,"compression",obj.compression)
+            if obj.scaleoffset is not None:
+                put(path,"storage scale offset",obj.scaleoffset)
             for i,d in enumerate(obj.dims):
                 names=[s.name for s in d.values()]
                 if d.label or names:

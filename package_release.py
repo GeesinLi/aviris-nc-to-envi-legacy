@@ -7,13 +7,16 @@ import sys
 
 
 source = Path(__file__).resolve().parent
-release = source.parent if source.name == "source" else source
-folder = release / "AVIRIS-ENVI"
+release = source.parent
+folder = Path(sys.argv[1]) if len(sys.argv) > 1 else release / "AVIRIS-ENVI"
 notices = folder / "licenses"
 notices.mkdir(exist_ok=True)
 for name in ("README.md","LICENSE"):
     shutil.copy2(source / name, folder / name)
-for name in ("numpy", "h5py", "pyproj", "PyInstaller", "certifi", "setuptools"):
+packages = ["numpy", "PyInstaller", "certifi", "setuptools"]
+packages += (["scipy", "pillow", "rasterio", "affine", "attrs", "click", "click-plugins", "cligj", "pyparsing"]
+             if folder.name == "ENVI-to-MAT" else ["h5py", "pyproj"])
+for name in packages:
     dist = distribution(name)
     for posix in dist.files or ():
         parts = posix.parts
